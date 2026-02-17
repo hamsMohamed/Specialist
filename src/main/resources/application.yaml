@@ -8,7 +8,7 @@ spring:
   jpa:
     hibernate:
       #      ddl-auto: update          # update = ????/???? ??????? ????????
-      ddl-auto: update
+      ddl-auto: create-drop
     show-sql: true              # ???? ??? SQL ?? ??? console (???? ???????)
     properties:
       hibernate:
@@ -22,3 +22,20 @@ auth:
     expiration: 180000
   refresh:
     expiration: 1800000
+
+    cloudflare:
+      r2:
+        access-key: ${CLOUDFLARE_R2_ACCESS_KEY:}
+        secret-key: ${CLOUDFLARE_R2_SECRET_KEY:}
+        account-id: ${CLOUDFLARE_R2_ACCOUNT_ID:}
+        bucket: ${CLOUDFLARE_R2_BUCKET:coaching-videos-prod}
+        endpoint: ${CLOUDFLARE_R2_ENDPOINT:https://${cloudflare.r2.account-id}.r2.cloudflarestorage.com}
+
+
+#        cloudflare:
+#          r2:
+#            access-key: "your_access_key_here"
+#            secret-key: "your_secret_key_here"
+#            account-id: "your_account_id"
+#            bucket: "coaching-videos-dev"
+#            endpoint: "https://your_account_id.r2.cloudflarestorage.com"
