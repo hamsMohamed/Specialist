@@ -40,7 +40,7 @@ public class ServicesService {
     public ResponseEntity<?> save(ServicesDto dto) {
         Optional<Services> existArabicName = servicesRepository.findByServiceName(dto.getName());
         if (existArabicName.isPresent()) {
-            throw new ResourceAlreadyExistsException(Services.class.getSimpleName(), "Arabic Name", dto.getName(), ErrorCodes.DUPLICATE_SERVICE_NAME);
+            throw new ResourceAlreadyExistsException(Services.class.getSimpleName(), "Service Name", dto.getName(), ErrorCodes.DUPLICATE_SERVICE_NAME);
 
         }
         Services services = servicesMapper.toEntity(dto);
@@ -55,7 +55,7 @@ public class ServicesService {
                 orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
         Optional<Services> existArabicName = servicesRepository.findByServiceName(servicesDto.getName());
         if (existArabicName.isPresent() && !existArabicName.get().getId().equals(id)) {
-            throw new ResourceAlreadyExistsException(Services.class.getSimpleName(), "Arabic Name", servicesDto.getName(), ErrorCodes.DUPLICATE_SERVICE_NAME);
+            throw new ResourceAlreadyExistsException(Services.class.getSimpleName(), "Service Name", servicesDto.getName(), ErrorCodes.DUPLICATE_SERVICE_NAME);
         }
         servicesMapper.updateEntityFromDto(servicesDto, services);
         servicesRepository.save(services);

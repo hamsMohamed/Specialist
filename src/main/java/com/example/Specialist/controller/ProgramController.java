@@ -15,7 +15,7 @@ import software.amazon.awssdk.core.Response;
 public class ProgramController {
 
     private final ProgramService programService;
-
+    @GetMapping
     public ResponseEntity<?>getAll()
     {
         return programService.getAll();

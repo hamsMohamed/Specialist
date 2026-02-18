@@ -4,10 +4,7 @@ import com.example.Specialist.dto.ServicesDto;
 import com.example.Specialist.dto.SubscriptionDto;
 import com.example.Specialist.entity.Services;
 import com.example.Specialist.entity.Subscription;
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValueCheckStrategy;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 import java.util.List;
 
@@ -15,6 +12,7 @@ import java.util.List;
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface SubscriptionMapper {
 
+    @Mapping(target = "createdDate", source = "createdDate")
     SubscriptionDto toDto(Subscription subscription);
 
     List<SubscriptionDto> toDto(List<Subscription> subscriptionList);
@@ -22,6 +20,6 @@ public interface SubscriptionMapper {
     Subscription toEntity(SubscriptionDto subscriptionDto);
 
     List<Subscription> toEntity(List<SubscriptionDto> subscriptionDtoList);
-
+    @Mapping(target = "id", ignore = true)
     Subscription updateEntityFromDto(SubscriptionDto subscriptionDto, @MappingTarget Subscription subscription);
 }

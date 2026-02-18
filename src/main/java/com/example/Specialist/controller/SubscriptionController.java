@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-@RequestMapping("/")
+@RequestMapping("/subscription")
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;

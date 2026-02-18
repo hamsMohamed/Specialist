@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-@RequestMapping("/Blog")
+@RequestMapping("/blog")
 public class BlogController {
 
    private final BlogService blogService;
+
+    @GetMapping
     public ResponseEntity<?> getAll()
     {
         return blogService.getAll();

@@ -16,7 +16,9 @@ import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -30,7 +32,20 @@ public class ProgramService {
     @Transactional(readOnly = true)
     public ResponseEntity<?> getAll() {
 
-        List<ProgramDto> programDtoList = programMapper.toDto(programRepository.findAll());
+       // List<ProgramDto> programDtoList = programMapper.toDto(programRepository.findAll());
+        List<Program> programs = programRepository.findAll();
+        List<ProgramDto> programDtoList = programs.stream()
+                .map(program -> {
+                    ProgramDto dto = programMapper.toDto(program);
+                    if (program.getPicture() != null) {
+                        dto.setPicture(fileUploadService.generatePresignedGetUrl(program.getPicture(), Duration.ofHours(1)));
+                    }
+                    if (program.getVideoUrl() != null) {
+                        dto.setVideoUrl(fileUploadService.generatePresignedGetUrl(program.getVideoUrl(), Duration.ofHours(1)));
+                    }
+                    return dto;
+                })
+                .collect(Collectors.toList());
         return ResponseEntity.ok(programDtoList);
     }
 
@@ -39,6 +54,12 @@ public class ProgramService {
         Program program = programRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
         ProgramDto programDto = programMapper.toDto(program);
+        if (program.getPicture() != null) {
+            programDto.setPicture(fileUploadService.generatePresignedGetUrl(program.getPicture(), Duration.ofHours(1)));
+        }
+        if (program.getVideoUrl() != null) {
+            programDto.setVideoUrl(fileUploadService.generatePresignedGetUrl(program.getVideoUrl(), Duration.ofHours(1)));
+        }
         return ResponseEntity.ok(programDto);
     }
 

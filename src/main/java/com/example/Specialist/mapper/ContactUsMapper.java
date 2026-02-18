@@ -9,8 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
-        unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring",
+        nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE
+        )
 public abstract class ContactUsMapper {
 
     @Autowired
@@ -46,5 +48,6 @@ public abstract class ContactUsMapper {
 
 
     @InheritInverseConfiguration
+    @Mapping(target = "id", ignore = true)
     public abstract ContactUs updateEntityFromDto(ContactUsDto contactUsDto, @MappingTarget ContactUs contactUs);
 }

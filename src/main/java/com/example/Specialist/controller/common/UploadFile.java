@@ -2,15 +2,14 @@ package com.example.Specialist.controller.common;
 
 import com.example.Specialist.dto.common.PresignedUrlRequest;
 import com.example.Specialist.dto.common.PresignedUrlResponse;
+import com.example.Specialist.service.common.FileUploadService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -32,17 +31,23 @@ import java.util.UUID;
 public class UploadFile {
 
     private final S3AsyncClient s3AsyncClient;
-    @Value("${cloudflare.r2.bucket}")
+   // @Value("${cloudflare.r2.bucket}")
+    @Value("${backblaze.b2.bucket}")
     private String bucketName;
 
-    @Value("${cloudflare.r2.access-key}")
+   // @Value("${cloudflare.r2.access-key}")
+    @Value("${backblaze.b2.access-key}")
     private String accessKey;
 
-    @Value("${cloudflare.r2.secret-key}")
+   // @Value("${cloudflare.r2.secret-key}")
+   @Value("${backblaze.b2.secret-key}")
     private String secretKey;
 
-    @Value("${cloudflare.r2.endpoint}")
+   // @Value("${cloudflare.r2.endpoint}")
+   @Value("${backblaze.b2.endpoint}")
     private String endpoint;
+
+   private final FileUploadService fileUploadService;
 
     private static final long MAX_FILE_SIZE_BYTES = 5L * 1024 * 1024 * 1024;
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
@@ -87,7 +92,7 @@ public class UploadFile {
                     .credentialsProvider(StaticCredentialsProvider.create(
                             AwsBasicCredentials.create(accessKey, secretKey)))  // استخدمي credentials مباشرة من config
                     .endpointOverride(URI.create(endpoint))  // نفس endpoint اللي في R2Config
-                    .region(Region.of("auto"))
+                    .region(Region.of("us-east-005"))  //"auto" for R2
                     .build();
 
             // 2. توليد الـ presigned URL
@@ -109,6 +114,14 @@ public class UploadFile {
 
     private ResponseEntity<PresignedUrlResponse> badRequest(String message) {
         return ResponseEntity.badRequest().body(new PresignedUrlResponse(null, null, message));
+    }
+
+    //only for test code
+
+    @GetMapping("/get-url/{fileKey}")
+    public ResponseEntity<String> getPresignedUrl(@PathVariable String fileKey) {
+        String url = fileUploadService.generatePresignedGetUrl(fileKey, Duration.ofHours(1));
+        return url != null ? ResponseEntity.ok(url) : ResponseEntity.notFound().build();
     }
 
 }

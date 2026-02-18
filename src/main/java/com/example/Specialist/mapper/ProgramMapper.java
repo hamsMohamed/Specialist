@@ -14,8 +14,10 @@ import org.mapstruct.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-@Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
-        unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring",
+        nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ProgramMapper {
 
 
@@ -28,8 +30,8 @@ public interface ProgramMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "videoUrl", source = "videoUrl")
     @Mapping(target = "picture", source = "picture")
-    @Mapping(target = "stages", ignore = true)
-    @Mapping(target = "formats", ignore = true)
+    @Mapping(target = "stages", source = "stages", qualifiedByName = "mapStages")
+    @Mapping(target = "formats", source = "formats", qualifiedByName = "mapFormats")
     Program toEntity(ProgramDto programDto);
 
     List<Program> toEntity(List<ProgramDto> programDtoList);
@@ -37,10 +39,10 @@ public interface ProgramMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "videoUrl", source = "videoUrl")
     @Mapping(target = "picture", source = "picture")
-    @Mapping(target = "stages", ignore = true)
-    @Mapping(target = "formats", ignore = true)
+    @Mapping(target = "stages", source = "stages", qualifiedByName = "mapStages")
+    @Mapping(target = "formats", source = "formats", qualifiedByName = "mapFormats")
     Program updateEntityFromDto(ProgramDto programDto, @MappingTarget Program program);
-
+    @Named("mapStages")
     default List<ProgramStage> mapStages(List<ProgramStageDto> dtos) {
         if (dtos == null || dtos.isEmpty()) {
             return new ArrayList<>();
@@ -55,6 +57,7 @@ public interface ProgramMapper {
                 .collect(Collectors.toList());
     }
 
+    @Named("mapFormats")
     default List<ProgramFormat> mapFormats(List<ProgramFormatDto> dtos) {
         if (dtos == null || dtos.isEmpty()) {
             return new ArrayList<>();

@@ -2,6 +2,8 @@ package com.example.Specialist.dto;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class ContactUsDto {
 
@@ -12,4 +14,5 @@ public class ContactUsDto {
     private String phone;
     private  String message;
     private ServicesDto services;
+    private LocalDateTime createdDate;
 }

@@ -23,5 +23,5 @@ public interface BlogMapper {
     List<Blog> toEntity(List<BlogDto> blogDtoList);
 
     @Mapping(target = "picture", source = "picture")
-    Program updateEntityFromDto(BlogDto blogDto, @MappingTarget Blog blog);
+    Blog updateEntityFromDto(BlogDto blogDto, @MappingTarget Blog blog);
 }

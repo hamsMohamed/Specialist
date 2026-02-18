@@ -15,7 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,8 +29,18 @@ public class BlogService {
 
     @Transactional(readOnly = true)
     public ResponseEntity<?> getAll() {
-
-        List<BlogDto> blogDtoList = blogMapper.toDto(blogRepository.findAll());
+       // List<BlogDto> blogDtoList = blogMapper.toDto(blogRepository.findAll());
+        List<Blog> blogs = blogRepository.findAll();
+        List<BlogDto> blogDtoList = blogs.stream()
+                .map(blog -> {
+                    BlogDto dto = blogMapper.toDto(blog);
+                    if (blog.getPicture() != null) {
+                        String presignedUrl = fileUploadService.generatePresignedGetUrl(blog.getPicture(), Duration.ofHours(1));
+                        dto.setPicture(presignedUrl);  // ← رابط مؤقت للعرض
+                    }
+                    return dto;
+                })
+                .collect(Collectors.toList());
         return ResponseEntity.ok(blogDtoList);
     }
 
@@ -37,6 +49,10 @@ public class BlogService {
         Blog blog = blogRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
         BlogDto blogDto = blogMapper.toDto(blog);
+        if (blog.getPicture() != null) {
+            String presignedUrl = fileUploadService.generatePresignedGetUrl(blog.getPicture(), Duration.ofHours(1));
+            blogDto.setPicture(presignedUrl);
+        }
         return ResponseEntity.ok(blogDto);
     }
 

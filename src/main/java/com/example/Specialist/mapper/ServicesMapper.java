@@ -2,15 +2,14 @@ package com.example.Specialist.mapper;
 
 import com.example.Specialist.dto.ServicesDto;
 import com.example.Specialist.entity.Services;
-import org.mapstruct.Mapper;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.NullValueCheckStrategy;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
-        unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring",
+        nullValueCheckStrategy = NullValueCheckStrategy.ALWAYS,
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ServicesMapper {
 
 
@@ -21,6 +20,7 @@ public interface ServicesMapper {
      Services toEntity(ServicesDto servicesDto);
 
      List<Services> toEntity(List<ServicesDto> servicesDtoList);
+
 
      Services updateEntityFromDto(ServicesDto servicesDto, @MappingTarget Services services);
 
