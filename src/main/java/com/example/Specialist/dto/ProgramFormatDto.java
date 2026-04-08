@@ -6,10 +6,17 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
+import java.util.ArrayList;
+import java.util.List;
 
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class ProgramFormatDto {
 
     private String name;
-    private  String description;
+    private String icon;
+    private List<String> descriptionList = new ArrayList<>();
+
 }

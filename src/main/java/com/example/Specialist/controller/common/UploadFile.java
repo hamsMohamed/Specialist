@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -21,12 +22,14 @@ import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequ
 import javax.validation.Valid;
 import java.net.URI;
 import java.time.Duration;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/upload")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 @Slf4j
 public class UploadFile {
 
@@ -53,7 +56,7 @@ public class UploadFile {
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "video/mp4", "video/webm", "video/quicktime", "video/x-msvideo",
 
-            "image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif",
+            "image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif","image/svg+xml",
 
             "application/pdf"
             //  word أو txt بعدين: "application/msword", "text/plain"
@@ -70,7 +73,7 @@ public class UploadFile {
 
         String contentType = request.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            return badRequest("نوع الملف غير مدعوم. المسموح: mp4, webm, mov, jpg, png, gif, webp, pdf");
+            return badRequest("نوع الملف غير مدعوم. المسموح: mp4, webm, mov, jpg, png, gif, webp, pdf ,svg");
         }
 
         // 2. بناء key فريد
@@ -122,6 +125,33 @@ public class UploadFile {
     public ResponseEntity<String> getPresignedUrl(@PathVariable String fileKey) {
         String url = fileUploadService.generatePresignedGetUrl(fileKey, Duration.ofHours(1));
         return url != null ? ResponseEntity.ok(url) : ResponseEntity.notFound().build();
+    }
+
+    /// ////////////////////////////////////////////////////////////////
+
+    @PostMapping
+    public ResponseEntity<?> uploadFileDirectly(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "folderPath", defaultValue = "uploads") String folderPath) {
+
+        try {
+            if (file.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of("error", "الملف فارغ"));
+            }
+
+            String fileKey = fileUploadService.uploadFile(file, folderPath);
+
+            log.info("File uploaded successfully via backend: {}", fileKey);
+
+            return ResponseEntity.ok(Map.of(
+                    "success", true,
+                    "fileKey", fileKey
+            ));
+
+        } catch (Exception e) {
+            log.error("Failed to upload file via backend", e);
+            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        }
     }
 
 }

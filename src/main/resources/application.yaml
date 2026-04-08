@@ -14,12 +14,22 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
 
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
 auth:
   secret: global-sec-key
   access:
     expiration: 180000
   refresh:
     expiration: 1800000
+
+cloudinary:
+  cloud-name: dcsszvatm
+  api-key: 444155882298299
+  api-secret: 25aZ91kayywrBJ0QrfDrKWR8xMQ
 
 backblaze:
   b2:

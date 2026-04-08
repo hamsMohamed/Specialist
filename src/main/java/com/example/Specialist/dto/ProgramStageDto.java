@@ -13,5 +13,6 @@ public class ProgramStageDto {
     private String name;
 
     private String description;
+    private String icon;
     private Integer orderIndex;
 }

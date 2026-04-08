@@ -24,12 +24,17 @@ public class Program {
     private Long id;
 
     private String name;
+    @Column(name = "description", length = 3000)
     private String description;
     private  String location;
     private String duration;
     private String videoUrl;
-    private  double price;
-    private String picture;
+    private  Integer price;
+    private String backgroundPicture;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "program_id")
+    private List<ProgramFormat> formats = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(
@@ -38,10 +43,19 @@ public class Program {
     )
     @OrderColumn(name = "stage_order")
     private List<ProgramStage> stages = new ArrayList<>();
+
+
     @ElementCollection
     @CollectionTable(
-            name = "program_format",
+            name = "hook_question",
             joinColumns = @JoinColumn(name = "program_id")
     )
-    private List<ProgramFormat> formats = new ArrayList<>();
+    private List<HookQuestion> hookQuestionList = new ArrayList<>();
+
+    @ElementCollection
+    @CollectionTable(
+            name = "program_advantage",
+            joinColumns = @JoinColumn(name = "program_id")
+    )
+    private List<ProgramAdvantage> programAdvantageList = new ArrayList<>();
 }

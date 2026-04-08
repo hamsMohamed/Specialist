@@ -26,6 +26,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.UUID;
 
+;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -56,16 +58,47 @@ public class FileUploadService {
 //            return fakeUrl;
 //        }
 
-        if (bucketName == null || bucketName.isBlank() || bucketName.contains("YOUR") || bucketName.equals("specialist-coaching")) {
-            String fakeUrl = "https://mock-backblaze.com/" + bucketName + "/" + folderPath + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
-            log.warn("B2 not fully configured - using mock URL: {}", fakeUrl);
-            return fakeUrl;
+
+         ////            الجزء ده اللي بيستخدم في حاله لو كان الفرونت اللي بيقدر يوصل blazebucket ويرفع الصوره
+
+//        if (bucketName == null || bucketName.isBlank() || bucketName.contains("YOUR") || bucketName.equals("specialist-coaching")) {
+//            String fakeUrl = "https://mock-backblaze.com/" + bucketName + "/" + folderPath + "/" + UUID.randomUUID() + "-" + file.getOriginalFilename();
+//            log.warn("B2 not fully configured - using mock URL: {}", fakeUrl);
+//            return fakeUrl;
+//        }
+//        // 1. إنشاء اسم ملف فريد داخل الـ bucket
+//       String originalFilename = file.getOriginalFilename();
+//        String extension = originalFilename != null ? originalFilename.substring(originalFilename.lastIndexOf(".")) : "";
+//        String fileKey = folderPath + "/" + UUID.randomUUID() + extension;
+//
+
+
+// استخراج الامتداد بطريقة آمنة
+        String originalFilename = file.getOriginalFilename();
+        String extension = "";
+        if (originalFilename != null && originalFilename.contains(".")) {
+            extension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
 
-        // 1. إنشاء اسم ملف فريد داخل الـ bucket
-        String originalFilename = file.getOriginalFilename();
-        String extension = originalFilename != null ? originalFilename.substring(originalFilename.lastIndexOf(".")) : "";
+        // إنشاء fileKey نظيف
         String fileKey = folderPath + "/" + UUID.randomUUID() + extension;
+
+        // التحقق من الـ Bucket Configuration
+        // لو الـ Bucket لسه مش configured كويس، نرجع الـ fileKey بس (مش رابط mock)
+        if (bucketName == null || bucketName.isBlank() ||
+                bucketName.contains("YOUR") || bucketName.equals("specialist-coaching")) {
+
+            log.warn("B2 not fully configured - returning fileKey only: {}", fileKey);
+            return fileKey;   // نرجع fileKey فقط
+        }
+
+
+
+
+
+
+
+//
 
         // 2. نقل الملف لملف مؤقت على السيرفر (لأن MultipartFile مش path مباشر)
         Path tempFile = Files.createTempFile("upload-", extension);
@@ -92,7 +125,7 @@ public class FileUploadService {
 
             // 6. بناء الـ public URL (R2 public URL)
            // return String.format("https://%s.r2.cloudflarestorage.com/%s", bucketName, fileKey);
-            return String.format("https://f005.backblazeb2.com/file/%s/%s", bucketName, fileKey);
+            return String.format("https://f005.backblazeb2.com/file/%s/%s",bucketName,fileKey);
 
         } catch (Exception e) {
             log.error("فشل رفع الملف: {}", fileKey, e);

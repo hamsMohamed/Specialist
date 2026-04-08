@@ -12,16 +12,17 @@ import java.util.List;
         unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface BlogMapper {
 
-    @Mapping(target = "picture", source = "picture")
+
     BlogDto toDto(Blog blog);
 
     List<BlogDto> toDto(List<Blog> blogList);
 
-    @Mapping(target = "picture", source = "picture")
+
     Blog toEntity(BlogDto blogDto);
 
     List<Blog> toEntity(List<BlogDto> blogDtoList);
 
-    @Mapping(target = "picture", source = "picture")
+    @Mapping(target = "picture", ignore = true)
+    @Mapping(target = "id", ignore = true)
     Blog updateEntityFromDto(BlogDto blogDto, @MappingTarget Blog blog);
 }

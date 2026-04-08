@@ -11,6 +11,7 @@ public class ContactUsDto {
 
     private String name;
     private String email;
+    private String serviceName;
     private String phone;
     private  String message;
     private ServicesDto services;

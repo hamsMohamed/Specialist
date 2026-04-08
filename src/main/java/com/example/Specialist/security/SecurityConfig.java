@@ -23,7 +23,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig  extends WebSecurityConfigurerAdapter {
 
     String [] PUBLIC_END_POINTS = {"/api/v1/auth/login", "/api/v1/auth/refresh-token", "/api/v1/auth/logout",
-            "/api/v1/auth/signUp","/api/v1/user/role", "/appointment/**", "/specialist/calendar","/services/**","/program/**","/blog/**","/subscription/**","/contact-us/**","/api/upload/**"};
+            "/api/v1/auth/signUp","/api/v1/user/role", "/appointment/**", "/specialist/calendar","/services/**","/program/**","/blog/**","/subscription/**","/contact-us/**","/api/upload/**","/client-review/**","/upload/**"};
     @Autowired
     private UserDetailsService userDetailsService;
 

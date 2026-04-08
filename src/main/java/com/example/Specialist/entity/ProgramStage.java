@@ -17,7 +17,9 @@ public class ProgramStage {
 
     @Column(nullable = false)
     private String name;
-
+    private String icon;
+    @Column(name = "description", length = 3000)
     private String description;
     private Integer orderIndex;
+
 }

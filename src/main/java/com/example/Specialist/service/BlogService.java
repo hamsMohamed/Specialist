@@ -8,6 +8,7 @@ import com.example.Specialist.exception.ResourceNotFoundException;
 import com.example.Specialist.exception.ResourceRelatedException;
 import com.example.Specialist.mapper.BlogMapper;
 import com.example.Specialist.repository.BlogRepository;
+import com.example.Specialist.service.common.CloudinaryService;
 import com.example.Specialist.service.common.FileUploadService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,7 +27,8 @@ public class BlogService {
 
     private final BlogRepository blogRepository;
     private final BlogMapper blogMapper;
-    private final FileUploadService fileUploadService;
+
+    private  final CloudinaryService cloudinaryService;
 
     @Transactional(readOnly = true)
     public ResponseEntity<?> getAll() {
@@ -34,14 +37,18 @@ public class BlogService {
         List<BlogDto> blogDtoList = blogs.stream()
                 .map(blog -> {
                     BlogDto dto = blogMapper.toDto(blog);
-                    if (blog.getPicture() != null) {
-                        String presignedUrl = fileUploadService.generatePresignedGetUrl(blog.getPicture(), Duration.ofHours(1));
-                        dto.setPicture(presignedUrl);  // ← رابط مؤقت للعرض
-                    }
+//                    if (blog.getPicture() != null) {
+//                        String presignedUrl = fileUploadService.generatePresignedGetUrl(blog.getPicture(), Duration.ofHours(1));
+//                        dto.setPicture(presignedUrl);  // ← رابط مؤقت للعرض
+//                    }
+////                    if (blog.getPicture() != null && !blog.getPicture().isBlank()) {
+////                        dto.setPicture(blog.getPicture());   // fileKey فقط
+////                    }
                     return dto;
                 })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(blogDtoList);
+
     }
 
     @Transactional(readOnly = true)
@@ -49,11 +56,9 @@ public class BlogService {
         Blog blog = blogRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
         BlogDto blogDto = blogMapper.toDto(blog);
-        if (blog.getPicture() != null) {
-            String presignedUrl = fileUploadService.generatePresignedGetUrl(blog.getPicture(), Duration.ofHours(1));
-            blogDto.setPicture(presignedUrl);
-        }
+
         return ResponseEntity.ok(blogDto);
+
     }
 
     @Transactional
@@ -66,21 +71,33 @@ public class BlogService {
     }
 
     @Transactional
-    public ResponseEntity<?> update(BlogDto blogDto, Long id) {
-        Blog blog = blogRepository.findById(id).
-                orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
+    public ResponseEntity<BlogDto> update(BlogDto blogDto, Long id) {
+        Blog blog = blogRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Blog", id));
+        // 1. التعامل مع الصورة أولاً (قبل الـ mapping)
+        if (blogDto.getPicture() != null &&
+                !Objects.equals(blogDto.getPicture(), blog.getPicture())) {
 
-
-        if (blogDto.getPicture() != null && !blogDto.getPicture().equals(blog.getPicture())) {
-            if (blog.getPicture() != null) {
-                fileUploadService.deleteFile(blog.getPicture());
+            // حذف الصورة القديمة
+            if (blog.getPicture() != null && !blog.getPicture().isBlank()) {
+                cloudinaryService.deleteFileByUrl(blog.getPicture());
             }
+
+            // تعيين الصورة الجديدة
             blog.setPicture(blogDto.getPicture());
         }
 
+        // 2. تحديث باقي الحقول باستخدام الـ Mapper (بعد ما حددنا الصورة)
         blogMapper.updateEntityFromDto(blogDto, blog);
-        blogRepository.save(blog);
-        return ResponseEntity.ok().build();
+
+        // 3. حفظ التغييرات
+        Blog savedBlog = blogRepository.save(blog);
+
+        // 4. تحويل للـ Response
+        BlogDto responseDto = blogMapper.toDto(savedBlog);
+
+
+        return ResponseEntity.ok(responseDto);
     }
 
     @Transactional
@@ -89,8 +106,9 @@ public class BlogService {
                 orElseThrow(() -> new ResourceNotFoundException(Services.class.getSimpleName(), id));
         try {
             if (blog.getPicture() != null) {
-                fileUploadService.deleteFile(blog.getPicture());
+              cloudinaryService.deleteFileByUrl(blog.getPicture());
             }
+
             blogRepository.delete(blog);
         } catch (Exception exception) {
             throw new ResourceRelatedException(Services.class.getSimpleName(), "id", id.toString(), ErrorCodes.RELATED_RESOURCE);
